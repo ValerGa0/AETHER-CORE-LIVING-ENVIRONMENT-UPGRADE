@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER — Creative Engine</title>
+    <style>
+        :root {
+            --bg-base: #050507;
+            --bg-panel: rgba(12, 14, 18, 0.75);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --accent-emerald: #00FF88;
+            --accent-turquoise: #06B6D4;
+            --text-main: #F1F5F9;
+            --text-muted: #94A3B8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg-base); color: var(--text-main); overflow: hidden; height: 100vh; width: 100vw; }
+        #canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        
+        .ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; display: grid; grid-template-columns: 320px 1fr 320px; grid-template-rows: 60px 1fr 180px; padding: 20px; gap: 20px; }
+        .interactive { pointer-events: auto; }
+        
+        .panel { background: var(--bg-panel); backdrop-filter: blur(16px); border: 1px solid var(--border-glass); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4); }
+        
+        header.panel { grid-column: 1 / -1; grid-row: 1; flex-direction: row; align-items: center; justify-content: space-between; }
+        .logo { font-weight: 700; font-size: 1.2rem; letter-spacing: 2px; color: var(--accent-emerald); display: flex; align-items: center; gap: 10px; }
+        .logo::before { content: ''; width: 10px; height: 10px; background: var(--accent-emerald); border-radius: 50%; box-shadow: 0 0 10px var(--accent-emerald); }
+        
+        .nav-links { display: flex; gap: 16px; font-size: 0.85rem; color: var(--text-muted); }
+        .nav-links span { cursor: pointer; transition: color 0.2s; }
+        .nav-links span:hover { color: var(--accent-turquoise); }
+        
+        .sidebar-left { grid-column: 1; grid-row: 2; gap: 16px; }
+        .sidebar-right { grid-column: 3; grid-row: 2; gap: 16px; }
+        
+        .metric-card { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-glass); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+        .metric-title { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .metric-value { font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
+        
+        .terminal-panel { grid-column: 1 / -1; grid-row: 3; background: rgba(3, 4, 6, 0.85); border: 1px solid var(--border-glass); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; }
+        .terminal-output { flex: 1; overflow-y: auto; font-family: 'Consolas', monospace; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px; }
+        .terminal-output p { margin-bottom: 4px; }
+        .terminal-output .cmd { color: var(--accent-emerald); }
+        .terminal-input-wrap { display: flex; align-items: center; border-top: 1px solid var(--border-glass); padding-top: 10px; }
+        .terminal-prompt { color: var(--accent-turquoise); font-family: 'Consolas', monospace; font-weight: bold; margin-right: 10px; }
+        .terminal-input { flex: 1; background: transparent; border: none; color: var(--text-main); font-family: 'Consolas', monospace; font-size: 0.9rem; outline: none; }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div class="ui-layer">
+        <header class="panel interactive">
+            <div class="logo">AETHER // CREATIVE ENGINE</div>
+            <div class="nav-links">
+                <span>Сцена</span>
+                <span>Узлы</span>
+                <span>Память</span>
+                <span>Модели</span>
+            </div>
+        </header>
+        
+        <div class="panel sidebar-left interactive">
+            <div class="metric-title">Активные модули</div>
+            <div class="metric-card">
+                <div class="metric-title">Cinetic 3D Pipeline</div>
+                <div class="metric-value" style="color: var(--accent-emerald);">ONLINE</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">FFmpeg Local Render</div>
+                <div class="metric-value" style="color: var(--accent-turquoise);">READY</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">Memory Vector Engine</div>
+                <div class="metric-value">SYNCED</div>
+            </div>
+        </div>
+        
+        <div class="panel sidebar-right interactive">
+            <div class="metric-title">Телеметрия системы</div>
+            <div class="metric-card">
+                <div class="metric-title">GPU RTX 3080</div>
+                <div class="metric-value" id="gpu-load">14% // 42°C</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">Память ядра</div>
+                <div class="metric-value">1.4 GB / 32 GB</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">Режим работы</div>
+                <div class="metric-value" style="color: var(--accent-emerald);">Локальный (Без облака)</div>
+            </div>
+        </div>
+        
+        <div class="terminal-panel interactive">
+            <div class="terminal-output" id="terminal-out">
+                <p><span class="cmd">system://</span> Инициализация локального ядра AETHER...</p>
+                <p><span class="cmd">system://</span> 3D-среда и графические пайплайны запущены успешно.</p>
+            </div>
+            <div class="terminal-input-wrap">
+                <span class="terminal-prompt">aether></span>
+                <input type="text" class="terminal-input" id="terminal-inp" placeholder="Введите команду управления или запросите генерацию..." autofocus>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Three.js Scene Setup
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x050507, 0.035);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 5, 25);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        // Node Mesh Network
+        const nodesGroup = new THREE.Group();
+        scene.add(nodesGroup);
+
+        const nodeGeometry = new THREE.IcosahedronGeometry(0.6, 1);
+        const nodeMaterial = new THREE.MeshBasicMaterial({ color: 0x00FF88, wireframe: true });
+        const nodes = [];
+
+        for (let i = 0; i < 24; i++) {
+            const mesh = new THREE.Mesh(nodeGeometry, nodeMaterial);
+            mesh.position.set(
+                (Math.random() - 0.5) * 25,
+                (Math.random() - 0.5) * 12,
+                (Math.random() - 0.5) * 20
+            );
+            mesh.userData = { velocity: new THREE.Vector3((Math.random()-0.5)*0.02, (Math.random()-0.5)*0.02, (Math.random()-0.5)*0.02) };
+            nodesGroup.add(mesh);
+            nodes.push(mesh);
+        }
+
+        // Connecting lines
+        const lineMaterial = new THREE.LineBasicMaterial({ color: 0x06B6D4, transparent: true, opacity: 0.2 });
+        const linesGeometry = new THREE.BufferGeometry();
+        const linesMesh = new THREE.LineSegments(linesGeometry, lineMaterial);
+        scene.add(linesMesh);
+
+        // Animation Loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            nodes.forEach(node => {
+                node.position.add(node.userData.velocity);
+                node.rotation.x += 0.005;
+                node.rotation.y += 0.008;
+
+                if (Math.abs(node.position.x) > 14) node.userData.velocity.x *= -1;
+                if (Math.abs(node.position.y) > 7) node.userData.velocity.y *= -1;
+                if (Math.abs(node.position.z) > 12) node.userData.velocity.z *= -1;
+            });
+
+            // Update lines
+            const positions = [];
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dist = nodes[i].position.distanceTo(nodes[j].position);
+                    if (dist < 6) {
+                        positions.push(nodes[i].position.x, nodes[i].position.y, nodes[i].position.z);
+                        positions.push(nodes[j].position.x, nodes[j].position.y, nodes[j].position.z);
+                    }
+                }
+            }
+            linesGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+
+            nodesGroup.rotation.y += 0.001;
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Terminal interaction
+        const termOut = document.getElementById('terminal-out');
+        const termInp = document.getElementById('terminal-inp');
+
+        termInp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const val = termInp.value.trim();
+                if (!val) return;
+                
+                const pUser = document.createElement('p');
+                pUser.innerHTML = `<span style="color: var(--text-main);">aether> ${val}</span>`;
+                termOut.appendChild(pUser);
+                
+                const pRes = document.createElement('p');
+                pRes.innerHTML = `<span class="cmd">system://</span> Команда выполнена: ${val}`;
+                termOut.appendChild(pRes);
+                
+                termInp.value = '';
+                termOut.scrollTop = termOut.scrollHeight;
+            }
+        });
+    </script>
+</body>
+</html>
