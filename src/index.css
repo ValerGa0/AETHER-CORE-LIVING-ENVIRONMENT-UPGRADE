@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── AETHER · ORGANIC INTELLIGENCE ── */
+  --color-abyss: #040806;
+  --color-panel: #08120d;
+  --color-neon: #00ffa3;
+  --color-neon-soft: #7dffc9;
+  --color-neon-dim: #0e6b4c;
+  --color-silver: #c9d6cf;
+  --color-muted: #67807a;
+  --color-amberx: #ffc24b;
+  --color-danger: #ff5d6c;
+  --color-reco: #59d4ff;
+
+  --font-display: "Unbounded", "IBM Plex Sans", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  background: #040806;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(0, 255, 163, 0.28);
+  color: #eafff5;
+}
+
+/* тонкие неоновые скроллбары */
+*::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(0, 255, 163, 0.18);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 255, 163, 0.4);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 255, 163, 0.25) transparent;
+}
+
+/* ── панели HUD ── */
+.hud-panel {
+  position: relative;
+  background: linear-gradient(165deg, rgba(10, 20, 15, 0.9), rgba(4, 9, 7, 0.86));
+  border: 1px solid rgba(201, 214, 207, 0.13);
+  box-shadow:
+    0 10px 34px rgba(0, 0, 0, 0.5),
+    inset 0 0 28px rgba(0, 255, 163, 0.035);
+  backdrop-filter: blur(7px);
+  animation: fadeUp 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hud-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 255, 163, 0.55), transparent);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ── атмосферные слои поверх 3D ── */
+.scanlines {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(201, 214, 207, 0.045) 0px,
+    rgba(201, 214, 207, 0.045) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.4;
+}
+.vignette {
+  background: radial-gradient(120% 90% at 50% 42%, transparent 55%, rgba(2, 5, 4, 0.66) 100%);
+}
+.scanbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -15%;
+  height: 130px;
+  background: linear-gradient(180deg, transparent, rgba(0, 255, 163, 0.055), transparent);
+  animation: scanY 10s linear infinite;
+}
+
+/* ── живые элементы ── */
+.dot-live {
+  animation: pulseDot 2.2s ease-in-out infinite;
+}
+.logo-pulse {
+  animation: pulseDot 2s ease-in-out infinite;
+}
+.log-enter {
+  animation: logIn 0.3s ease both;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 7px 1px currentColor;
+  }
+  50% {
+    opacity: 0.45;
+    box-shadow: 0 0 1px 0 currentColor;
+  }
+}
+@keyframes logIn {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes scanY {
+  0% {
+    top: -15%;
+  }
+  100% {
+    top: 110%;
+  }
+}
