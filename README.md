@@ -1,7 +1,18 @@
-﻿# AETHER Core ⚡
+﻿# AETHER — Коммуникационный мост
 
-Autonomous 3D Computational Environment and Living Intelligence System.
+Постоянный коммуникационный мост для AETHER.
 
-## Features
-- **Immersive 3D Interface**: Three.js graphite background with neon emerald, cyan, and metallic silver accents.
-- **Holographic Nodes**: Real-time node graph and telemetry.
+Программа соединяет ChatGPT с локальной системой AETHER на Windows, позволяя удалённо взаимодействовать с её компонентами через защищённый шлюз.
+
+## Основные возможности:
+- **CONNECTION** — связь с локальным компьютером и контроль подключения.
+- **TASK ENGINE** — запуск и управление длительными задачами.
+- **WORKSPACE** — чтение и изменение файлов AETHER с резервным копированием.
+- **MEMORY** — работа с памятью и SQLite.
+- **EXECUTE** — выполнение разрешённых системных команд.
+- **MONITORING** — журнал событий, ошибок и состояния системы.
+- **RECOVERY** — переподключение и восстановление прерванных задач.
+
+**Главная цель:** превратить AETHER в управляемую, постоянно развивающуюся локальную интеллектуальную систему, с которой ChatGPT может работать через разрешённый канал связи.
+
+> **Важно:** это описание предусмотренных функций; фактическое подключение Windows ещё требует проверки.
